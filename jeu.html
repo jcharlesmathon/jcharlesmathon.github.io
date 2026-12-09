@@ -12,10 +12,10 @@
   <meta property="og:description" content="Une petite pause : un mini jeu d'arcade rétro sur le site de Jean-Charles Mathon.">
   <link rel="canonical" href="https://jcharlesmathon.github.io/jeu.html">
   <meta property="og:url" content="https://jcharlesmathon.github.io/jeu.html">
-  <link rel="stylesheet" href="style.css?v=20261209f">
-  <link rel="stylesheet" href="assets/jeu.css?v=20261209f">
-  <script src="assets/site.js?v=20261209f" defer></script>
-  <script src="assets/jeu.js?v=20261209f" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261209g">
+  <link rel="stylesheet" href="assets/jeu.css?v=20261209g">
+  <script src="assets/site.js?v=20261209g" defer></script>
+  <script src="assets/jeu.js?v=20261209g" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -100,6 +100,7 @@
               <a class="btn" href="contact.html">Me contacter</a>
               <a class="btn btn-outline" href="parcours.html">Voir mon parcours</a>
               <button class="btn btn-secondary jeu-replay" type="button" id="jeu-replay">Rejouer</button>
+              <button class="btn btn-secondary jeu-share" type="button" id="jeu-share">Partager mon titre</button>
             </p>
           </div>
           <noscript><p class="jeu-noscript">Ce petit jeu a besoin de JavaScript pour fonctionner. Vous pouvez consulter mon <a href="parcours.html">parcours</a> ou <a href="contact.html">me contacter</a> directement.</p></noscript>
@@ -113,7 +114,8 @@
             <li><strong>À éviter</strong>&nbsp;: les objections («&nbsp;Pas le budget&nbsp;», «&nbsp;Rappelez-moi lundi&nbsp;»…) et la plupart des personnages croisés en route. Chaque contact coûte une vie, vous en avez trois.</li>
             <li><strong>Objection traitée</strong>&nbsp;: sauter sur la tête de l'acheteur ou du concurrent les neutralise, vous rebondissez et gagnez 50 points. La secrétaire se contourne en sautant par-dessus.</li>
             <li><strong>Bonus</strong>&nbsp;: le café donne un coup d'accélérateur et neutralise tout ce que vous touchez pendant quelques secondes. L'IA attire les contrats vers vous.</li>
-            <li><strong>Niveaux</strong>&nbsp;: jauge pleine, on passe au trimestre suivant, de Q1 à Q4. La partie dure environ une à deux minutes.</li>
+            <li><strong>Carrière</strong>&nbsp;: chaque jauge pleine valide un trimestre, et chaque trimestre est une promotion (de Commercial junior jusqu'à… Directeur et riche, puis ça continue). Quatre trimestres font une année, qui rend une vie (trois au maximum).</li>
+            <li><strong>Sans fin</strong>&nbsp;: la partie continue tant qu'il reste une vie, mais la vitesse, le nombre d'obstacles et les personnages augmentent d'année en année. Une partie peut durer de une à plusieurs minutes. Jusqu'où irez-vous&nbsp;?</li>
             <li><strong>Pause</strong>&nbsp;: touche P, touche Échap ou bouton Pause. Le son est coupé par défaut.</li>
           </ul>
           <p class="jeu-help-note">Rien n'est envoyé. Seul votre meilleur score est gardé, en local, dans votre navigateur. Si vous avez demandé moins d'animations à votre système, le tremblement d'écran et le défilement du décor sont réduits.</p>
@@ -121,7 +123,7 @@
 
         <div class="jeu-help jeu-pnj">
           <h2>Qui croise-t-on en chemin&nbsp;?</h2>
-          <p class="jeu-pnj-intro">Les objections ne viennent jamais seules. Voici les personnages du métier, du plus calme au plus pressé. Ils arrivent au fil des trimestres.</p>
+          <p class="jeu-pnj-intro">Les objections ne viennent jamais seules. Voici les personnages du métier, du plus calme au plus pressé. Ils arrivent au fil des trimestres, et leurs répliques changent au fil des années.</p>
           <ul class="jeu-pnj-list">
             <li class="jeu-pnj-card">
               <canvas class="jeu-pnj-sprite" data-pnj="sec" width="28" height="26" aria-hidden="true"></canvas>
@@ -161,6 +163,22 @@
                 <h3>La réunion qui s'éternise <span class="jeu-pnj-when">Q4</span></h3>
                 <p class="jeu-pnj-say">«&nbsp;Encore 5 minutes.&nbsp;»</p>
                 <p>Elle ne coûte pas de vie, mais elle vous ralentit pendant quelques secondes. Mieux vaut sauter par-dessus.</p>
+              </div>
+            </li>
+                      <li class="jeu-pnj-card">
+              <canvas class="jeu-pnj-sprite" data-pnj="controle" width="16" height="24" aria-hidden="true"></canvas>
+              <div>
+                <h3>Le contrôle de gestion <span class="jeu-pnj-when">Année 2</span></h3>
+                <p class="jeu-pnj-say">«&nbsp;Justifiez cette dépense.&nbsp;»</p>
+                <p>Il vérifie chaque ligne du budget. Au contact, il rogne votre budget&nbsp;: la jauge Objectif perd un quart. Sautez sur sa tête pour l'arrêter.</p>
+              </div>
+            </li>
+            <li class="jeu-pnj-card">
+              <canvas class="jeu-pnj-sprite" data-pnj="comite" width="46" height="28" aria-hidden="true"></canvas>
+              <div>
+                <h3>Le comité de direction <span class="jeu-pnj-when">Année 2</span></h3>
+                <p class="jeu-pnj-say">«&nbsp;À valider en comité.&nbsp;»</p>
+                <p>Quatre costumes autour d'une table, un camembert sur l'écran. On ne les convainc pas, on les saute. Un contact coûte une vie.</p>
               </div>
             </li>
           </ul>
