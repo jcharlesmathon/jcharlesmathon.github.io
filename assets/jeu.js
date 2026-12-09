@@ -21,15 +21,15 @@
   // ------------------------------------------------------------ Réglages
   var GRAVITY = 850, JUMP_V = -345, DJUMP_V = -300, MAX_FALL = 430;
   var LEVELS = [
-    { name: "Q1", speed: 105, gapMin: 150, gapMax: 230, obs: 0.60 },
-    { name: "Q2", speed: 120, gapMin: 140, gapMax: 215, obs: 0.65 },
-    { name: "Q3", speed: 135, gapMin: 135, gapMax: 205, obs: 0.70 },
-    { name: "Q4", speed: 150, gapMin: 130, gapMax: 195, obs: 0.75 }
+    { name: "Q1", speed: 105, gapMin: 150, gapMax: 230, obs: 0.60, mix: { obj: 0.5, sec: 0.5 } },
+    { name: "Q2", speed: 120, gapMin: 145, gapMax: 220, obs: 0.65, mix: { obj: 0.35, sec: 0.3, buyer: 0.35 } },
+    { name: "Q3", speed: 135, gapMin: 140, gapMax: 210, obs: 0.70, mix: { obj: 0.25, sec: 0.2, buyer: 0.15, phone: 0.2, rival: 0.2 } },
+    { name: "Q4", speed: 150, gapMin: 125, gapMax: 190, obs: 0.78, mix: { obj: 0.15, sec: 0.15, buyer: 0.15, phone: 0.15, rival: 0.2, meet: 0.2 } }
   ];
   var VALUE = {
-    contract: { score: 10, gauge: 3.2 },
-    hand:     { score: 25, gauge: 7 },
-    cal:      { score: 15, gauge: 4.5 }
+    contract: { score: 10, gauge: 3.6 },
+    hand:     { score: 25, gauge: 8 },
+    cal:      { score: 15, gauge: 5 }
   };
   var OBJECTIONS = [
     ["Pas le", "budget"],
@@ -54,32 +54,131 @@
     return c;
   }
 
-  var PAL_PLAYER = { h: "#4b2e1e", s: "#f5c9a0", k: "#111827", w: "#f8fafc", t: "#ef4444", j: "#2563eb", J: "#1d4ed8", p: "#1e3a8a", b: "#b45309", B: "#78350f" };
-  var UPPER = [
-    "...hhhhh....",
-    "..hhhhhhh...",
-    "..hhssssss..",
-    "..hsssskss..",
-    "...ssssssss.",
-    "....sssss...",
-    "....wwtw....",
-    "...jjjtjj...",
-    "..jjjjtjjj..",
-    "..JjjjjjjjS.",
-    "..JjjjjjjbbB",
-    "..JjjjjjjBBB"
-  ];
+  // Petit pinceau : dessine des rectangles de 1 pixel sur un canvas de travail.
+  function paint(w, h, fn) {
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var g = c.getContext("2d");
+    fn(function (col, x, y, rw, rh) { g.fillStyle = col; g.fillRect(x, y, rw, rh); }, g);
+    return c;
+  }
+  function flip(src) {
+    var c = document.createElement("canvas"); c.width = src.width; c.height = src.height;
+    var g = c.getContext("2d"); g.translate(src.width, 0); g.scale(-1, 1); g.drawImage(src, 0, 0);
+    return c;
+  }
+  var INK = "#111827";
   var LEGS = {
-    a: ["...ppppppBBB", "...pppppp...", "..ppp..ppp..", ".ppp....ppp.", ".kkk....kkk.", "kkk......kkk"],
-    b: ["...ppppppBBB", "...pppppp...", "...ppppp....", "...pp.pp....", "...kk.kkk...", "..kkk.kkkk.."],
-    c: ["...ppppppBBB", "...pppppp...", "..ppp..ppp..", "..pp....pp..", "..kk....kk..", ".kkk....kkk."],
-    jump: ["...ppppppBBB", "..pppppppp..", "..ppp..ppp..", "..kkk..kkk..", "............", "............"]
+    a: { p: [[4, 17, 3, 5], [9, 17, 3, 3]], s: [[3, 22, 4, 2], [9, 20, 4, 2]] },
+    b: { p: [[5, 17, 3, 5], [8, 17, 3, 5]], s: [[4, 22, 4, 2], [8, 22, 4, 2]] },
+    c: { p: [[4, 17, 3, 3], [9, 17, 3, 5]], s: [[3, 20, 4, 2], [9, 22, 4, 2]] },
+    jump: { p: [[4, 17, 3, 4], [9, 17, 3, 3]], s: [[3, 21, 4, 2], [9, 20, 4, 2]] }
   };
-  PAL_PLAYER.S = "#f5c9a0";
+  // Personnage de 16 x 24 pixels, tourné vers la droite (flip pour la gauche).
+  function person(R, o, legKey) {
+    var L = LEGS[legKey] || LEGS.b;
+    // cheveux
+    if (o.hair === "short") { R(o.hc, 5, 0, 6, 1); R(o.hc, 4, 1, 8, 2); R(o.hc, 4, 3, 1, 2); }
+    else if (o.hair === "slick") { R(o.hc, 5, 0, 7, 1); R(o.hc, 4, 1, 8, 2); R(o.hc, 4, 3, 1, 2); R(o.hc, 11, 1, 1, 1); }
+    else if (o.hair === "bald") { R(o.hc, 4, 3, 1, 3); R(o.hc, 5, 1, 5, 1); }
+    else if (o.hair === "bun") { R(o.hc, 6, 0, 4, 2); R(o.hc, 4, 2, 8, 2); R(o.hc, 4, 4, 1, 3); R(o.hc, 11, 4, 1, 2); }
+    // visage
+    R(o.skin, 5, 3, 6, 5); R(o.skin, 11, 5, 1, 1); R(o.skin, 7, 8, 2, 1);
+    if (o.shades) { R(INK, 6, 4, 6, 2); R("#38bdf8", 7, 4, 1, 1); }
+    else {
+      R(INK, 7, 4, 1, 1); R(INK, 9, 4, 1, 1);
+      if (o.glasses) { R("#475569", 6, 3, 5, 1); R("#475569", 6, 5, 1, 1); R("#475569", 8, 5, 1, 1); R("#475569", 10, 5, 1, 1); R("#475569", 6, 4, 1, 1); R("#475569", 8, 4, 1, 1); R("#475569", 10, 4, 1, 1); }
+      if (o.angry) { R(INK, 6, 3, 2, 1); R(INK, 9, 3, 2, 1); }
+    }
+    if (o.frown) R(INK, 8, 7, 3, 1); else R(o.mouth || "#9a3412", 8, 7, 2, 1);
+    // buste
+    R(o.suit, 3, 9, 10, 7);
+    R(o.suitD, 3, 9, 1, 7);
+    R(o.shirt, 6, 9, 4, 2);
+    R(o.tie, 7, 9, 2, 6);
+    R(INK, 3, 16, 10, 1);
+    if (!o.bust) {
+      R(o.suitD, 1, 10, 2, 6); R(o.suitD, 13, 10, 2, 6);
+      R(o.skin, 1, 16, 2, 1); R(o.skin, 13, 16, 2, 1);
+      L.p.forEach(function (r) { R(o.pants, r[0], r[1], r[2], r[3]); });
+      L.s.forEach(function (r) { R(o.shoe || INK, r[0], r[1], r[2], r[3]); });
+      if (o.kase) { R(o.kase, 12, 17, 4, 4); R(INK, 13, 16, 2, 1); R("#fbbf24", 13, 18, 2, 1); }
+      if (o.sheet) { R("#f8fafc", 12, 12, 4, 6); R("#ef4444", 13, 13, 2, 1); R("#94a3b8", 13, 15, 2, 1); R("#94a3b8", 13, 17, 2, 1); }
+    }
+  }
+  var PEOPLE = {
+    player: { hair: "short", hc: "#4b2e1e", skin: "#f5c9a0", suit: "#2563eb", suitD: "#1d4ed8", shirt: "#f8fafc", tie: "#ef4444", pants: "#1e3a8a", kase: "#b45309" },
+    buyer: { hair: "bald", hc: "#94a3b8", skin: "#e8b48a", suit: "#64748b", suitD: "#475569", shirt: "#f8fafc", tie: "#f59e0b", pants: "#334155", glasses: true, angry: true, frown: true, sheet: true },
+    rival: { hair: "slick", hc: "#111827", skin: "#f5c9a0", suit: "#dc2626", suitD: "#b91c1c", shirt: "#f8fafc", tie: "#f8fafc", pants: "#7f1d1d", shades: true, mouth: "#7c2d12", kase: "#1f2937" },
+    secretary: { hair: "bun", hc: "#5b3a29", skin: "#f1c6a0", suit: "#0f766e", suitD: "#115e59", shirt: "#f8fafc", tie: "#99f6e4", pants: "#115e59", glasses: true, mouth: "#be123c", bust: true }
+  };
+  function makePerson(key, legKey, left) {
+    var c = paint(16, 24, function (R) { person(R, PEOPLE[key], legKey); });
+    return left ? flip(c) : c;
+  }
   var PLAYER_FRAMES = {};
-  Object.keys(LEGS).forEach(function (k) { PLAYER_FRAMES[k] = makeSprite(UPPER.concat(LEGS[k]), PAL_PLAYER); });
+  ["a", "b", "c", "jump"].forEach(function (k) { PLAYER_FRAMES[k] = makePerson("player", k, false); });
   var RUN_SEQ = ["a", "b", "c", "b"];
-  var PW = 12, PH = 18;
+  var PW = 16, PH = 24;
+
+  // Ennemis : deux images chacun
+  var ENEMY = {};
+  ENEMY.buyer = [makePerson("buyer", "a", true), makePerson("buyer", "c", true)];
+  ENEMY.rival = [makePerson("rival", "a", true), makePerson("rival", "c", true)];
+  function makeSecretary(frame) {
+    return paint(28, 26, function (R, g) {
+      var bust = paint(16, 24, function (R2) { person(R2, PEOPLE.secretary, "b"); });
+      g.drawImage(bust, 0, 0, 16, 14, 6, 0, 16, 14);
+      R("#99f6e4", 5, 6, 1, 2);                      // oreillette
+      R(INK, 4, 4, 1, 4);                            // arceau du casque
+      R(INK, 5, 8, 2, 1);                            // micro
+      // bureau
+      R("#b45309", 0, 14, 28, 2); R("#92400e", 0, 16, 28, 10); R("#78350f", 0, 25, 28, 1);
+      R("#78350f", 2, 18, 11, 6); R("#92400e", 3, 19, 9, 4); R("#fbbf24", 7, 20, 1, 1);
+      R("#78350f", 15, 18, 11, 6); R("#92400e", 16, 19, 9, 4); R("#fbbf24", 20, 20, 1, 1);
+      // téléphone sur le bureau
+      R(INK, 19, 12, 7, 2); R("#dc2626", 20, 11, 5, 1);
+      R(frame ? "#22c55e" : "#ef4444", 24, 12, 1, 1);
+      // clavier / mains
+      R("#cbd5e1", 7, 13, 8, 1);
+      if (frame) { R("#f1c6a0", 17, 6, 2, 6); R(INK, 17, 4, 2, 3); R("#0f766e", 17, 10, 3, 4); }
+      else { R("#f1c6a0", 8, 12, 2, 2); R("#f1c6a0", 12, 12, 2, 2); R("#0f766e", 6, 9, 2, 4); R("#0f766e", 14, 9, 2, 4); }
+    });
+  }
+  ENEMY.sec = [makeSecretary(0), makeSecretary(1)];
+  function makePhone(frame) {
+    return paint(16, 12, function (R) {
+      var up = frame ? 1 : 5;
+      R("#e0f2fe", 0, up, 3, 3); R("#bae6fd", 1, up + 1, 2, 2);
+      R("#e0f2fe", 13, up, 3, 3); R("#bae6fd", 13, up + 1, 2, 2);
+      R(INK, 3, 2, 10, 3); R(INK, 2, 4, 2, 2); R(INK, 12, 4, 2, 2);
+      R("#b91c1c", 3, 6, 10, 5); R("#7f1d1d", 3, 10, 10, 1);
+      R("#fef3c7", 6, 7, 4, 3); R("#b91c1c", 7, 8, 2, 1);
+    });
+  }
+  ENEMY.phone = [makePhone(0), makePhone(1)];
+  function makeMeeting(frame) {
+    return paint(34, 24, function (R) {
+      R("#1d4ed8", 9, 0, 16, 7); R("#93c5fd", 10, 1, 14, 5); R("#2563eb", 12, 3, 6, 1); R("#2563eb", 12, 5, 9, 1);
+      var heads = [[3, "#111827", "#f5c9a0", "#ef4444"], [14, "#b45309", "#d99a6c", "#f8fafc"], [25, "#6b7280", "#f1c6a0", "#0f766e"]];
+      heads.forEach(function (h, i) {
+        var dy = (frame + i) % 2;
+        R(h[1], h[0], 8 + dy, 6, 2); R(h[2], h[0], 10 + dy, 6, 4); R(INK, h[0] + 1, 11 + dy, 1, 1); R(INK, h[0] + 4, 11 + dy, 1, 1);
+        R(frame ? "#9a3412" : "#be123c", h[0] + 2, 13 + dy, 2, 1);
+        R(h[3], h[0] - 1, 15 + dy, 8, 3);
+      });
+      R("#b45309", 0, 17, 34, 3); R("#78350f", 0, 20, 34, 1); R("#78350f", 3, 20, 3, 4); R("#78350f", 28, 20, 3, 4);
+      R("#f8fafc", 13, 15, 5, 2); R("#fbbf24", 21, 16, 3, 1);
+    });
+  }
+  ENEMY.meet = [makeMeeting(0), makeMeeting(1)];
+  // Caractéristiques de chaque ennemi : taille du sprite et zone qui fait mal
+  var EDEF = {
+    sec:   { name: "Barrage secrétaire", say: "Il est en réunion", w: 28, h: 26, hb: [3, 3, 22, 23], vx: 0, rate: 3 },
+    buyer: { name: "L'acheteur", say: "-15 % ou rien", w: 16, h: 24, hb: [4, 2, 9, 22], vx: 48, rate: 6, stomp: true },
+    rival: { name: "Le concurrent", say: "Trop tard !", w: 16, h: 24, hb: [4, 2, 9, 22], vx: 115, rate: 10, stomp: true },
+    phone: { name: "Le répondeur", say: "Laissez un message", w: 16, h: 12, hb: [3, 2, 10, 8], vx: 18, rate: 8 },
+    meet:  { name: "La réunion", say: "Encore 5 minutes", w: 34, h: 24, hb: [3, 3, 28, 21], vx: 0, rate: 2 }
+  };
 
   var SPR = {};
   SPR.contract = makeSprite([
@@ -238,10 +337,11 @@
     mode: "title", level: 1, score: 0, lives: 3, gauge: 0, best: 0,
     scroll: 0, speed: 100, t: 0, nextSpawn: 0, jumpBuf: 0, banner: null,
     shake: 0, powerCD: 0, endAt: 0, timeScale: 1, cleared: 0, flash: 0,
-    god: false, auto: false, msgIdx: 0
+    god: false, auto: false, msgIdx: 0, slow: 0,
+    stats: { spawned: {}, stomps: 0, hits: {}, steals: 0, slows: 0, coffeeKills: 0 }
   };
-  var P = { x: 48, y: GROUND - PH, vy: 0, onGround: true, jumps: 0, coyote: 0, hurt: 0, coffee: 0, magnet: 0, anim: 0 };
-  var items = [], obstacles = [], particles = [], floaters = [];
+  var P = { x: 48, y: GROUND - PH, prevFeet: GROUND, vy: 0, onGround: true, jumps: 0, coyote: 0, hurt: 0, coffee: 0, magnet: 0, anim: 0 };
+  var items = [], obstacles = [], enemies = [], particles = [], floaters = [];
 
   try { S.best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { S.best = 0; }
   function saveBest() { try { localStorage.setItem(BEST_KEY, String(S.best)); } catch (e) { /* stockage indisponible */ } }
@@ -288,6 +388,9 @@
     over: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, null, 0.2, "square", 0.05, i * 0.17); }); },
     win: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, null, 0.13, "square", 0.05, i * 0.11); }); },
     start: function () { tone(330, 660, 0.14, "square", 0.04); tone(660, 990, 0.16, "square", 0.04, 0.12); },
+    stomp: function () { tone(180, 760, 0.14, "triangle", 0.07); tone(1318, null, 0.05, "square", 0.04, 0.12); tone(1760, null, 0.09, "square", 0.04, 0.17); },
+    steal: function () { tone(520, 190, 0.18, "square", 0.045); },
+    slow: function () { tone(330, 110, 0.4, "sawtooth", 0.04); },
     pause: function () { tone(440, null, 0.06, "triangle", 0.05); }
   };
   function sfx(name) { if (audio.on && SFX[name]) SFX[name](); }
@@ -302,7 +405,7 @@
     var txt = OBJECTIONS[Math.floor(Math.random() * OBJECTIONS.length)];
     ctx.font = "bold 7.5px " + FONT;
     var tw = Math.max(ctx.measureText(txt[0]).width, ctx.measureText(txt[1]).width);
-    var bw = Math.ceil(tw) + 8, bh = 22, tail = 4;
+    var bw = Math.ceil(tw) + 8, bh = 24, tail = 4;
     var o = { x: x, y: GROUND - bh - tail, w: bw, h: bh + tail, bh: bh, txt: txt, bob: Math.random() * 6.28 };
     obstacles.push(o); return o;
   }
@@ -317,19 +420,46 @@
     for (var i = 0; i < n; i++) addItem(kind || "contract", x + i * 17, GROUND - 16);
   }
 
+  function addEnemy(kind, xp) {
+    var d = EDEF[kind], L = LEVELS[Math.min(S.level, LEVELS.length) - 1], x = xp;
+    // Les ennemis mobiles partent plus loin pour arriver au même moment qu'un obstacle fixe
+    if (d.vx > 0) x = P.x + (xp - P.x) * (L.speed + d.vx) / L.speed;
+    var e = { k: kind, x: x, y: GROUND - d.h, w: d.w, h: d.h, vx: d.vx, t: 0, ph: Math.random() * 6.28, bt: 0, said: false, dead: 0, loot: 0 };
+    if (kind === "phone") { e.cy = GROUND - 44; e.amp = 26; e.y = e.cy - e.h / 2; }
+    enemies.push(e);
+    var st = S.stats.spawned; st[S.level] = st[S.level] || {}; st[S.level][kind] = (st[S.level][kind] || 0) + 1;
+    return e;
+  }
+  function pickHazard(L) {
+    var r = Math.random(), acc = 0, k;
+    for (k in L.mix) { acc += L.mix[k]; if (r < acc) return k; }
+    return "obj";
+  }
+
   // Un "motif" d'objets posés à partir de x (coordonnée écran). Renvoie sa largeur.
   function spawnPattern(x) {
-    var L = LEVELS[S.level - 1], w = 80, r = Math.random(), o, o2;
+    var L = LEVELS[S.level - 1], w = 80, r = Math.random(), o, o2, e;
     if (r < L.obs) {
-      o = addObstacle(x + 24);
-      arcOver(o);
-      w = 24 + o.w + 20;
-      if (S.level >= 2 && Math.random() < 0.3) {
-        var gap = Math.round(L.speed * 1.0 + 25);
-        o2 = addObstacle(o.x + o.w + gap);
-        arcOver(o2);
-        groundRow(o.x + o.w + 14, Math.max(2, Math.floor((gap - 28) / 17)));
-        w = o2.x + o2.w + 20 - x;
+      var hz = pickHazard(L);
+      if (hz === "obj") {
+        o = addObstacle(x + 24);
+        arcOver(o);
+        w = 24 + o.w + 20;
+        if (S.level >= 2 && Math.random() < 0.3) {
+          var gap = Math.round(L.speed * 1.0 + 25);
+          o2 = addObstacle(o.x + o.w + gap);
+          arcOver(o2);
+          groundRow(o.x + o.w + 14, Math.max(2, Math.floor((gap - 28) / 17)));
+          w = o2.x + o2.w + 20 - x;
+        }
+      } else if (hz === "sec" || hz === "meet") {
+        e = addEnemy(hz, x + 24);
+        arcOver(e);
+        w = 24 + e.w + 20;
+      } else {
+        e = addEnemy(hz, x + 24);
+        groundRow(x + 24 + e.w + 24, 3);
+        w = 24 + e.w + 24 + 3 * 17 + 8;
       }
     } else {
       var kind = Math.random();
@@ -364,7 +494,8 @@
 
   // ------------------------------------------------------------ Logique de partie
   function resetWorld() {
-    items.length = 0; obstacles.length = 0; particles.length = 0; floaters.length = 0;
+    items.length = 0; obstacles.length = 0; enemies.length = 0; particles.length = 0; floaters.length = 0; S.slow = 0;
+    S.stats = { spawned: {}, stomps: 0, hits: {}, steals: 0, slows: 0, coffeeKills: 0 };
     P.y = GROUND - PH; P.vy = 0; P.onGround = true; P.jumps = 0; P.hurt = 0; P.coffee = 0; P.magnet = 0; P.coyote = 0;
     S.jumpBuf = 0; S.banner = null; S.powerCD = 1; S.shake = 0;
   }
@@ -384,7 +515,7 @@
     if (S.mode === "playing") S.jumpBuf = 0.13;
   }
   function doJump(double) {
-    if (double) { P.vy = DJUMP_V; P.jumps = 2; sfx("djump"); burst(P.x + 6, P.y + PH, ["#e0f2fe", "#93c5fd"], 4, 40); }
+    if (double) { P.vy = DJUMP_V; P.jumps = 2; sfx("djump"); burst(P.x + PW / 2, P.y + PH, ["#e0f2fe", "#93c5fd"], 4, 40); }
     else { P.vy = JUMP_V; P.jumps = 1; P.onGround = false; sfx("jump"); }
   }
   function addScore(n) { S.score += n; }
@@ -407,8 +538,8 @@
     S.nextSpawn = Infinity;
   }
   function clearField(withBurst) {
-    if (withBurst) obstacles.forEach(function (o) { burst(o.x + o.w / 2, o.y + o.h / 2, ["#fecaca", "#ef4444", "#fff"], 8, 80); });
-    obstacles.length = 0;
+    if (withBurst) obstacles.concat(enemies).forEach(function (o) { burst(o.x + o.w / 2, o.y + o.h / 2, ["#fecaca", "#ef4444", "#fff"], 8, 80); });
+    obstacles.length = 0; enemies.length = 0; S.slow = 0;
   }
   function victory() {
     S.mode = "victory"; S.endAt = performance.now();
@@ -439,9 +570,10 @@
   }
   function hit(o) {
     if (S.god) return;
+    (S.stats.log = S.stats.log || []).push({ lvl: S.level, cause: o ? "obj" : S.lastTouch, py: Math.round(P.y), vy: Math.round(P.vy), jumps: P.jumps, near: enemies.concat(obstacles).filter(function (z) { return z.x > P.x - 30 && z.x < P.x + 60; }).map(function (z) { return (z.k || "obj") + "@" + Math.round(z.x); }) });
     S.lives--; P.hurt = 1.6; P.vy = -170; P.onGround = false; P.jumps = 1;
     S.shake = reduceMotion ? 0 : 0.28; S.flash = 0.12;
-    burst(P.x + 6, P.y + 8, ["#ef4444", "#fecaca", "#fff"], 12, 90);
+    burst(P.x + PW / 2, P.y + 8, ["#ef4444", "#fecaca", "#fff"], 12, 90);
     sfx("hit");
     if (o) { var i = obstacles.indexOf(o); if (i >= 0) obstacles.splice(i, 1); }
     if (S.lives <= 0) { S.lives = 0; gameOver(); }
@@ -451,9 +583,55 @@
     return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
   }
 
+  // ---- Ennemis : rencontres
+  function nearScreen(x) { return Math.max(54, Math.min(W - 54, x)); }
+  function neutralize(e, pts, label, color) {
+    e.dead = 0.45; e.bt = 0; addScore(pts);
+    burst(e.x + e.w / 2, e.y + e.h / 2, ["#fef3c7", "#fbbf24", "#fff", "#f97316"], 12, 90);
+    floatText(nearScreen(e.x + e.w / 2), e.y - 4, label, color);
+  }
+  function stomp(e) {
+    S.stats.stomps++;
+    P.vy = -255; P.onGround = false; P.jumps = 1; P.coyote = 0;
+    neutralize(e, 50, "Objection traitée !", "#86efac");
+    sfx("stomp");
+    addGauge(4);
+  }
+  function steal(e) {
+    if (e.loot >= 1) return;
+    for (var j = items.length - 1; j >= 0; j--) {
+      var it = items[j];
+      if (it.k === "contract" && it.x + it.w > e.x + 3 && it.x < e.x + e.w - 3 && it.y + it.h > e.y && it.y < e.y + e.h) {
+        items.splice(j, 1); e.loot++; e.bt = 1; S.stats.steals++;
+        floatText(nearScreen(it.x), it.y - 4, "Volé !", "#fca5a5");
+        sfx("steal");
+      }
+    }
+  }
+  function touch(e) {
+    e.bt = 1.3; S.lastTouch = e.k;
+    S.stats.hits[e.k] = (S.stats.hits[e.k] || 0) + 1;
+    if (e.k === "buyer") {
+      var loss = Math.max(25, Math.round(S.score * 0.15));
+      S.score = Math.max(0, S.score - loss);
+      P.hurt = 1.2; P.vy = -140; P.onGround = false; P.jumps = 1;
+      S.shake = reduceMotion ? 0 : 0.14;
+      floatText(nearScreen(P.x + 8), P.y - 4, "-15 %", "#fca5a5");
+      burst(P.x + PW / 2, P.y + 8, ["#fca5a5", "#f59e0b", "#fff"], 8, 70);
+      sfx("steal");
+    } else if (e.k === "meet") {
+      e.used = true; S.slow = 2.5; S.stats.slows++;
+      floatText(nearScreen(P.x + 8), P.y - 4, "Ralenti !", "#c4b5fd");
+      sfx("slow");
+    } else {
+      hit(null);
+    }
+  }
+
   function update(dt) {
     var L = LEVELS[Math.min(S.level, LEVELS.length) - 1];
     var sp = S.mode === "victory" ? 110 : L.speed * (P.coffee > 0 ? 1.35 : 1);
+    if (S.slow > 0) { sp *= 0.55; S.slow -= dt; }
     S.speed = sp;
     S.scroll += sp * dt;
     P.anim += dt * (sp / 105);
@@ -473,11 +651,12 @@
       else if (P.jumps < 2) { doJump(true); S.jumpBuf = 0; }
     }
     // Physique
+    P.prevFeet = P.y + PH;
     P.vy = Math.min(MAX_FALL, P.vy + GRAVITY * dt);
     P.y += P.vy * dt;
     if (P.y + PH >= GROUND) {
       P.y = GROUND - PH; P.vy = 0;
-      if (!P.onGround) { burst(P.x + 6, GROUND, ["#94a3b8", "#cbd5e1"], 3, 30); }
+      if (!P.onGround) { burst(P.x + PW / 2, GROUND, ["#94a3b8", "#cbd5e1"], 3, 30); }
       P.onGround = true; P.jumps = 0; P.coyote = 0.08;
     } else {
       if (P.onGround) { P.onGround = false; P.coyote = 0.08; if (P.jumps === 0) P.jumps = 0; }
@@ -494,13 +673,13 @@
     }
 
     // Objets
-    var i, it, hx = P.x + 1, hy = P.y + 1, hw = PW - 2, hh = PH - 1;
+    var i, it, hx = P.x + 1, hy = P.y, hw = PW - 2, hh = PH;
     for (i = items.length - 1; i >= 0; i--) {
       it = items[i];
       if (!it) continue;
       it.x -= sp * dt;
       if (P.magnet > 0 && it.k === "contract") {
-        var dx = (P.x + 6) - (it.x + it.w / 2), dy = (P.y + 9) - (it.y + it.h / 2), d = Math.sqrt(dx * dx + dy * dy);
+        var dx = (P.x + PW / 2) - (it.x + it.w / 2), dy = (P.y + PH / 2) - (it.y + it.h / 2), d = Math.sqrt(dx * dx + dy * dy);
         if (d < 95 && d > 1) { it.x += dx / d * 230 * dt; it.y += dy / d * 230 * dt; }
       }
       if (it.x + it.w < -12) { items.splice(i, 1); continue; }
@@ -513,13 +692,33 @@
       var o = obstacles[i];
       o.x -= sp * dt;
       if (o.x + o.w < -12) { obstacles.splice(i, 1); continue; }
-      if (S.mode === "playing" && P.hurt <= 0 && overlap(hx + 1, hy, hw - 2, hh, o.x + 5, o.y + 3, o.w - 10, o.h - 3)) {
+      if (S.mode === "playing" && P.hurt <= 0 && overlap(P.x + 4, P.y + 3, 8, 21, o.x + 9, o.y + 3, o.w - 18, o.h - 3)) {
         if (P.coffee > 0) {
           addScore(20); floatText(o.x, o.y, "+20", "#fecaca");
           burst(o.x + o.w / 2, o.y + o.h / 2, ["#fecaca", "#ef4444", "#fff"], 10, 90);
           sfx("smash"); obstacles.splice(i, 1);
         } else { hit(o); }
       }
+    }
+    // Ennemis
+    for (i = enemies.length - 1; i >= 0; i--) {
+      var e = enemies[i];
+      if (!e) continue;
+      e.t += dt;
+      if (e.dead > 0) { e.dead -= dt; e.x -= sp * dt; if (e.dead <= 0) enemies.splice(i, 1); continue; }
+      e.x -= (sp + e.vx) * dt;
+      if (e.k === "phone") e.y = e.cy - e.h / 2 + e.amp * Math.sin(e.t * 2.6 + e.ph);
+      if (e.bt > 0) e.bt -= dt;
+      if (!e.said && e.x < W - 40) { e.said = true; e.bt = 2; }
+      if (e.x + e.w < -12) { enemies.splice(i, 1); continue; }
+      if (e.k === "rival") steal(e);
+      if (S.mode !== "playing" || e.used) continue;
+      var d = EDEF[e.k], bx = e.x + d.hb[0], by = e.y + d.hb[1];
+      if (!overlap(P.x + 4, P.y + 3, 8, 21, bx, by, d.hb[2], d.hb[3])) continue;
+      if (d.stomp && P.vy > 0 && P.prevFeet <= by + 9) { stomp(e); continue; }
+      if (P.coffee > 0) { neutralize(e, 20, "+20", "#fde68a"); S.stats.coffeeKills++; sfx("smash"); continue; }
+      if (P.hurt > 0) continue;
+      touch(e);
     }
     // Confettis en cas de victoire
     if (S.mode === "victory" && Math.random() < 0.6) {
@@ -560,17 +759,44 @@
     if (S.flash > 0) S.flash = Math.max(0, S.flash - dt);
   }
 
-  // Pilote automatique de test : saute devant les objections.
-  function autopilot() {
-    var near = null, i;
-    for (i = 0; i < obstacles.length; i++) {
-      var o = obstacles[i];
-      if (o.x + o.w > P.x - 2 && (!near || o.x < near.x)) near = o;
+  // Pilote automatique de test (mode debug) : simule quelques instants à l'avance,
+  // saute seulement si un contact est prévu et si le saut l'évite.
+  function threatRect(t, tau, sp) {
+    var r = { x: 0, y: 0, w: 0, h: 0 };
+    if (t.bh !== undefined) { r.x = t.x - sp * tau + 9; r.y = t.y + 3; r.w = t.w - 18; r.h = t.h - 3; return r; }
+    var d = EDEF[t.k];
+    r.x = t.x - (sp + t.vx) * tau + d.hb[0];
+    r.y = (t.k === "phone" ? t.cy - t.h / 2 + t.amp * Math.sin((t.t + tau) * 2.6 + t.ph) : t.y) + d.hb[1];
+    r.w = d.hb[2]; r.h = d.hb[3];
+    return r;
+  }
+  function simulate(action, threats, sp) {
+    var y = P.y, vy = P.vy, grounded = P.onGround || P.coyote > 0, jumps = P.jumps, tau = 0, M = 3, plan = (action === 3), i;
+    if (action === 1 || action === 3) { vy = JUMP_V; grounded = false; jumps = 1; }
+    else if (action === 2) { vy = DJUMP_V; jumps = 2; }
+    var dt = 1 / 60;
+    while (tau < 1.5) {
+      if (plan && jumps === 1 && vy > 0) { vy = DJUMP_V; jumps = 2; plan = false; }
+      vy = Math.min(MAX_FALL, vy + GRAVITY * dt); y += vy * dt;
+      if (y + PH >= GROUND) { y = GROUND - PH; vy = 0; }
+      tau += dt;
+      for (i = 0; i < threats.length; i++) {
+        var r = threatRect(threats[i], tau, sp);
+        if (overlap(P.x + 4, y + 3, 8, 21, r.x - M, r.y - M, r.w + 2 * M, r.h + 2 * M)) return tau;
+      }
     }
-    if (!near) return;
-    var d = near.x - (P.x + PW);
-    if (P.onGround && d < S.speed * 0.17 && d > -2) { S.jumpBuf = 0.1; }
-    else if (!P.onGround && P.jumps === 1 && P.vy > 40 && P.y + PH > GROUND - 24 && near.x + near.w - P.x > 4) { S.jumpBuf = 0.1; }
+    return Infinity;
+  }
+  function autopilot() {
+    if (S.banner || P.hurt > 0.2 && false) return;
+    var threats = [], i, sp = S.speed;
+    for (i = 0; i < obstacles.length; i++) if (obstacles[i].x < P.x + 420 && obstacles[i].x + obstacles[i].w > P.x - 10) threats.push(obstacles[i]);
+    for (i = 0; i < enemies.length; i++) { var e = enemies[i]; if (!e.dead && !e.used && e.x < P.x + 520 && e.x + e.w > P.x - 10) threats.push(e); }
+    if (!threats.length || P.coffee > 0 || P.hurt > 0) return;
+    if (simulate(0, threats, sp) === Infinity) return;
+    var ground = P.onGround || P.coyote > 0;
+    if (ground) { if (simulate(1, threats, sp) === Infinity || simulate(3, threats, sp) === Infinity) S.jumpBuf = 0.1; }
+    else if (P.jumps < 2) { if (simulate(2, threats, sp) === Infinity) S.jumpBuf = 0.1; }
   }
 
   function tick(dt) {
@@ -654,8 +880,34 @@
     var tx = x + Math.floor(o.w / 2) - 3;
     ctx.fillStyle = "#b91c1c"; ctx.fillRect(tx, y + bh, 7, 1); ctx.fillRect(tx + 1, y + bh + 1, 5, 1); ctx.fillRect(tx + 2, y + bh + 2, 3, 1); ctx.fillRect(tx + 3, y + bh + 3, 1, 1);
     ctx.fillStyle = "#fee2e2"; ctx.fillRect(tx + 1, y + bh, 5, 1); ctx.fillRect(tx + 2, y + bh + 1, 3, 1);
-    txt(o.txt[0], x + o.w / 2, y + 6.5, 7.5, "#7f1d1d", "center");
-    txt(o.txt[1], x + o.w / 2, y + 15.5, 7.5, "#7f1d1d", "center");
+    txt(o.txt[0], x + o.w / 2, y + 7, 7.5, "#7f1d1d", "center");
+    txt(o.txt[1], x + o.w / 2, y + 17, 7.5, "#7f1d1d", "center");
+  }
+
+  function drawEnemy(e) {
+    var spr = ENEMY[e.k][Math.floor(e.t * EDEF[e.k].rate) % 2];
+    var x = Math.round(e.x), y = Math.round(e.y);
+    if (e.dead > 0) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, e.dead / 0.3));
+      var hh = Math.floor(spr.height / 3);
+      ctx.drawImage(spr, 0, 0, spr.width, spr.height, x, y + spr.height - hh, spr.width, hh);
+      ctx.globalAlpha = 1; return;
+    }
+    if (e.k !== "phone") { ctx.fillStyle = "rgba(2,6,23,0.35)"; ctx.fillRect(x + 1, GROUND, e.w - 2, 2); }
+    else { ctx.fillStyle = "rgba(2,6,23,0.25)"; ctx.fillRect(x + 3, GROUND, e.w - 6, 1); }
+    ctx.drawImage(spr, x, y);
+  }
+  function drawBubble(text, cx, topY, alpha) {
+    ctx.font = "bold 8px " + FONT;
+    var bw = Math.ceil(ctx.measureText(text).width) + 8, bh = 13;
+    var bx = Math.round(Math.max(3, Math.min(W - bw - 3, cx - bw / 2))), by = Math.round(Math.max(26, topY - bh - 4));
+    ctx.globalAlpha = alpha;
+    box(bx, by, bw, bh, "#ffffff", "#1e293b");
+    var tx = Math.round(Math.max(bx + 4, Math.min(bx + bw - 8, cx - 2)));
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(tx, by + bh, 5, 1); ctx.fillRect(tx + 1, by + bh + 1, 3, 1); ctx.fillRect(tx + 2, by + bh + 2, 1, 1);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(tx + 1, by + bh, 3, 1); ctx.fillRect(tx + 2, by + bh + 1, 1, 1);
+    txt(text, bx + bw / 2, by + bh / 2 + 0.5, 8, "#0f172a", "center");
+    ctx.globalAlpha = 1;
   }
 
   function drawPlayer(x, y) {
@@ -666,15 +918,15 @@
     var blink = P.hurt > 0 && S.mode !== "title" && Math.floor(S.t * 14) % 2 === 0;
     // ombre
     ctx.fillStyle = "rgba(2,6,23,0.4)";
-    var sh = Math.max(4, 12 - Math.floor((GROUND - (y + PH)) / 8));
-    ctx.fillRect(Math.round(x + 6 - sh / 2), GROUND, sh, 2);
+    var sh = Math.max(5, 16 - Math.floor((GROUND - (y + PH)) / 8));
+    ctx.fillRect(Math.round(x + PW / 2 - sh / 2), GROUND, sh, 2);
     if (P.coffee > 0 && S.mode === "playing") {
       ctx.fillStyle = "rgba(253,230,138,0.55)";
       for (var i = 0; i < 4; i++) ctx.fillRect(Math.round(x - 8 - i * 7 - (S.t * 90 % 7)), Math.round(y + 4 + i * 4), 8, 1);
     }
     if (P.magnet > 0 && S.mode === "playing") {
       ctx.strokeStyle = "rgba(34,211,238," + (0.35 + 0.25 * Math.sin(S.t * 10)) + ")"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(x + 6, y + 9, 17 + Math.sin(S.t * 8) * 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + PW / 2, y + PH / 2, 20 + Math.sin(S.t * 8) * 2, 0, Math.PI * 2); ctx.stroke();
     }
     if (blink) ctx.globalAlpha = 0.35;
     ctx.drawImage(PLAYER_FRAMES[key], Math.round(x), Math.round(y));
@@ -702,6 +954,7 @@
     // bonus actifs
     var by = 20;
     if (P.coffee > 0) { ctx.drawImage(SPR.coffee, 6, by); box(18, by + 3, 28, 4, "#0b1437", "#fde68a"); ctx.fillStyle = "#f59e0b"; ctx.fillRect(19, by + 4, Math.round(26 * P.coffee / 4), 2); by += 13; }
+    if (S.slow > 0) { shadowText("LENT", 6, by + 5, 7, "#c4b5fd", "left"); box(34, by + 3, 28, 4, "#0b1437", "#c4b5fd"); ctx.fillStyle = "#8b5cf6"; ctx.fillRect(35, by + 4, Math.round(26 * S.slow / 2.5), 2); by += 13; }
     if (P.magnet > 0) { ctx.drawImage(SPR.ai, 6, by); box(20, by + 3, 28, 4, "#0b1437", "#67e8f9"); ctx.fillStyle = "#22d3ee"; ctx.fillRect(21, by + 4, Math.round(26 * P.magnet / 6), 2); }
   }
 
@@ -765,7 +1018,12 @@
     var i;
     for (i = 0; i < items.length; i++) drawItem(items[i]);
     for (i = 0; i < obstacles.length; i++) drawObstacle(obstacles[i]);
+    for (i = 0; i < enemies.length; i++) drawEnemy(enemies[i]);
     drawPlayer(P.x, P.y);
+    for (i = 0; i < enemies.length; i++) {
+      var en = enemies[i];
+      if (en.bt > 0 && en.dead <= 0) drawBubble(EDEF[en.k].say, en.x + en.w / 2, en.y, Math.min(1, en.bt / 0.3));
+    }
     for (i = 0; i < particles.length; i++) {
       var p = particles[i]; ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, p.life / 0.25);
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
@@ -864,6 +1122,22 @@
     last = 0;
   });
 
+  // Galerie des ennemis (blocs HTML sous le jeu) : dessine leur sprite
+  var gal = document.querySelectorAll("canvas[data-pnj]");
+  var galItems = [];
+  Array.prototype.forEach.call(gal, function (cv) {
+    var k = cv.getAttribute("data-pnj"), frames = ENEMY[k];
+    if (!frames) return;
+    cv.width = frames[0].width; cv.height = frames[0].height;
+    galItems.push({ cv: cv, g: cv.getContext("2d"), frames: frames });
+  });
+  var galFrame = 0;
+  function drawGallery() {
+    galItems.forEach(function (it) { it.g.clearRect(0, 0, it.cv.width, it.cv.height); it.g.drawImage(it.frames[galFrame % 2], 0, 0); });
+  }
+  drawGallery();
+  if (galItems.length && !reduceMotion) setInterval(function () { if (!document.hidden) { galFrame++; drawGallery(); } }, 450);
+
   if ("ResizeObserver" in window) new ResizeObserver(fit).observe(canvas);
   window.addEventListener("resize", fit);
   fit();
@@ -875,7 +1149,8 @@
         return { mode: S.mode, level: S.level, score: S.score, lives: S.lives, gauge: Math.round(S.gauge * 10) / 10, best: S.best,
           items: items.length, obstacles: obstacles.length, particles: particles.length, py: Math.round(P.y), vy: Math.round(P.vy),
           onGround: P.onGround, jumps: P.jumps, coffee: P.coffee > 0, magnet: P.magnet > 0, hurt: P.hurt > 0, banner: S.banner ? S.banner.a : null,
-          speed: S.speed, shake: S.shake, scroll: Math.round(S.scroll) };
+          speed: S.speed, shake: S.shake, scroll: Math.round(S.scroll), slow: S.slow > 0,
+          enemies: enemies.map(function (e) { return e.k; }), stats: JSON.parse(JSON.stringify(S.stats)) };
       },
       start: startGame,
       jump: jumpPress,
@@ -888,9 +1163,29 @@
       hit: function () { hit(null); },
       spawn: function (kind) {
         var x = P.x + 90;
+        if (EDEF[kind]) { var e = addEnemy(kind, x + 40); return; }
         if (kind === "obstacle") addObstacle(x); else if (kind === "contract" || kind === "hand" || kind === "cal" || kind === "coffee" || kind === "ai") addItem(kind, x, GROUND - 16);
       },
       lives: function (n) { S.lives = n; },
+      score: function (n) { S.score = n; },
+      coffee: function (n) { P.coffee = n; },
+      // place un ennemi juste au-dessus du joueur, qui tombe dessus (test du rebond)
+      stompTest: function (kind) {
+        var e = addEnemy(kind, P.x - 2); e.x = P.x + 3; e.vx = 0; e.said = true;
+        P.y = e.y - PH - 4; P.vy = 120; P.onGround = false; P.jumps = 1; P.hurt = 0;
+      },
+      // place un ennemi sur le joueur, qui reste au sol (test du contact)
+      touchTest: function (kind) { var e = addEnemy(kind, P.x - 2); e.x = P.x - 3; e.vx = 0; e.said = true; if (kind === "phone") { e.amp = 0; e.cy = P.y + 12; e.y = P.y + 6; } },
+      clearEnemies: function () { enemies.length = 0; obstacles.length = 0; },
+      enemiesList: function () { return enemies.map(function (e) { return { k: e.k, x: Math.round(e.x), y: Math.round(e.y) }; }); },
+      showBubbles: function () { enemies.forEach(function (e) { e.said = true; e.bt = 9; }); },
+      sheet: function () {
+        var keys = ["sec", "buyer", "rival", "phone", "meet"], c = document.createElement("canvas");
+        c.width = 220; c.height = 40; var g = c.getContext("2d"); g.fillStyle = "#1e3a8a"; g.fillRect(0, 0, 220, 40);
+        var x = 2; g.drawImage(PLAYER_FRAMES.a, x, 4); x += 20;
+        keys.forEach(function (k) { ENEMY[k].forEach(function (f) { g.drawImage(f, x, 4); x += f.width + 2; }); x += 2; });
+        return c.toDataURL();
+      },
       obstacleAhead: function () { return obstacles.length ? { x: Math.round(obstacles[0].x), w: obstacles[0].w } : null; },
       sprites: function () { return { player: PLAYER_FRAMES.a.width + "x" + PLAYER_FRAMES.a.height }; }
     };

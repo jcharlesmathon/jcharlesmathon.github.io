@@ -12,10 +12,10 @@
   <meta property="og:description" content="Une petite pause : un mini jeu d'arcade rétro sur le site de Jean-Charles Mathon.">
   <link rel="canonical" href="https://jcharlesmathon.github.io/jeu.html">
   <meta property="og:url" content="https://jcharlesmathon.github.io/jeu.html">
-  <link rel="stylesheet" href="style.css?v=20261209e">
-  <link rel="stylesheet" href="assets/jeu.css?v=20261209e">
-  <script src="assets/site.js?v=20261209e" defer></script>
-  <script src="assets/jeu.js?v=20261209e" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261209f">
+  <link rel="stylesheet" href="assets/jeu.css?v=20261209f">
+  <script src="assets/site.js?v=20261209f" defer></script>
+  <script src="assets/jeu.js?v=20261209f" defer></script>
 </head>
 <body>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -110,13 +110,62 @@
           <ul class="jeu-help-list">
             <li><strong>Sauter</strong>&nbsp;: Espace, flèche haut, clic ou toucher de l'écran. Un deuxième appui en l'air donne un double saut.</li>
             <li><strong>À attraper</strong>&nbsp;: les contrats, les poignées de main et les rendez-vous remplissent la jauge Objectif.</li>
-            <li><strong>À éviter</strong>&nbsp;: les objections («&nbsp;Pas le budget&nbsp;», «&nbsp;Rappelez-moi lundi&nbsp;»…). Chaque contact coûte une vie, vous en avez trois.</li>
-            <li><strong>Bonus</strong>&nbsp;: le café donne un coup d'accélérateur et protège des objections quelques secondes. L'IA attire les contrats vers vous.</li>
+            <li><strong>À éviter</strong>&nbsp;: les objections («&nbsp;Pas le budget&nbsp;», «&nbsp;Rappelez-moi lundi&nbsp;»…) et la plupart des personnages croisés en route. Chaque contact coûte une vie, vous en avez trois.</li>
+            <li><strong>Objection traitée</strong>&nbsp;: sauter sur la tête de l'acheteur ou du concurrent les neutralise, vous rebondissez et gagnez 50 points. La secrétaire se contourne en sautant par-dessus.</li>
+            <li><strong>Bonus</strong>&nbsp;: le café donne un coup d'accélérateur et neutralise tout ce que vous touchez pendant quelques secondes. L'IA attire les contrats vers vous.</li>
             <li><strong>Niveaux</strong>&nbsp;: jauge pleine, on passe au trimestre suivant, de Q1 à Q4. La partie dure environ une à deux minutes.</li>
             <li><strong>Pause</strong>&nbsp;: touche P, touche Échap ou bouton Pause. Le son est coupé par défaut.</li>
           </ul>
           <p class="jeu-help-note">Rien n'est envoyé. Seul votre meilleur score est gardé, en local, dans votre navigateur. Si vous avez demandé moins d'animations à votre système, le tremblement d'écran et le défilement du décor sont réduits.</p>
         </div>
+
+        <div class="jeu-help jeu-pnj">
+          <h2>Qui croise-t-on en chemin&nbsp;?</h2>
+          <p class="jeu-pnj-intro">Les objections ne viennent jamais seules. Voici les personnages du métier, du plus calme au plus pressé. Ils arrivent au fil des trimestres.</p>
+          <ul class="jeu-pnj-list">
+            <li class="jeu-pnj-card">
+              <canvas class="jeu-pnj-sprite" data-pnj="sec" width="28" height="26" aria-hidden="true"></canvas>
+              <div>
+                <h3>La secrétaire <span class="jeu-pnj-when">dès Q1</span></h3>
+                <p class="jeu-pnj-say">«&nbsp;Il est en réunion.&nbsp;»</p>
+                <p>Gardienne du bureau, redoutable et professionnelle. Elle ne bouge pas et ne se neutralise pas&nbsp;: on la contourne en sautant par-dessus.</p>
+              </div>
+            </li>
+            <li class="jeu-pnj-card">
+              <canvas class="jeu-pnj-sprite" data-pnj="buyer" width="16" height="24" aria-hidden="true"></canvas>
+              <div>
+                <h3>L'acheteur <span class="jeu-pnj-when">dès Q2</span></h3>
+                <p class="jeu-pnj-say">«&nbsp;-15&nbsp;% ou rien.&nbsp;»</p>
+                <p>Il marche vers vous. S'il vous touche, il retire 15&nbsp;% de votre score. Sautez sur sa tête pour traiter l'objection.</p>
+              </div>
+            </li>
+            <li class="jeu-pnj-card">
+              <canvas class="jeu-pnj-sprite" data-pnj="phone" width="16" height="12" aria-hidden="true"></canvas>
+              <div>
+                <h3>Le répondeur <span class="jeu-pnj-when">dès Q3</span></h3>
+                <p class="jeu-pnj-say">«&nbsp;Laissez un message.&nbsp;»</p>
+                <p>Un téléphone volant qui flotte en vague. Il faut doser son saut pour passer dessous ou au-dessus. Un contact coûte une vie.</p>
+              </div>
+            </li>
+            <li class="jeu-pnj-card">
+              <canvas class="jeu-pnj-sprite" data-pnj="rival" width="16" height="24" aria-hidden="true"></canvas>
+              <div>
+                <h3>Le concurrent <span class="jeu-pnj-when">dès Q3</span></h3>
+                <p class="jeu-pnj-say">«&nbsp;Trop tard&nbsp;!&nbsp;»</p>
+                <p>Il court vite à contresens et peut vous piquer un contrat au passage. Un contact coûte une vie. Sautez sur lui pour le neutraliser.</p>
+              </div>
+            </li>
+            <li class="jeu-pnj-card">
+              <canvas class="jeu-pnj-sprite" data-pnj="meet" width="34" height="24" aria-hidden="true"></canvas>
+              <div>
+                <h3>La réunion qui s'éternise <span class="jeu-pnj-when">Q4</span></h3>
+                <p class="jeu-pnj-say">«&nbsp;Encore 5 minutes.&nbsp;»</p>
+                <p>Elle ne coûte pas de vie, mais elle vous ralentit pendant quelques secondes. Mieux vaut sauter par-dessus.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
       </div>
     </section>
 
