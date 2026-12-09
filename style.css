@@ -185,7 +185,7 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
 .strip-sep { color: var(--blue-600); opacity: 0.7; }
 @keyframes strip-loop { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-@media (max-width: 55.99rem) {
+@media (max-width: 63.99rem) {
   .js .nav-toggle { display: inline-flex; }
   .js .site-nav {
     position: absolute; left: 0; right: 0; top: calc(100% + var(--strip-h));
@@ -417,12 +417,44 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
   display: inline-grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1rem;
   border-radius: 14px; background: var(--accent-bg, var(--blue-100)); color: var(--accent, var(--blue-600));
 }
-.skill h2 { font-size: 1.3rem; margin-bottom: 0.6rem; }
+.skill h2, .skill h3 { font-size: 1.3rem; margin-bottom: 0.6rem; }
 .skill p { margin: 0; color: var(--gray-800); }
 .skills .skill:nth-child(1) { --accent: var(--blue-600); --accent-bg: var(--blue-100); }
 .skills .skill:nth-child(2) { --accent: var(--violet-600); --accent-bg: var(--violet-100); }
 .skills .skill:nth-child(3) { --accent: var(--cyan-600); --accent-bg: var(--cyan-50); }
 .skills .skill:nth-child(4) { --accent: var(--green-600); --accent-bg: var(--green-100); }
+.skills .skill:nth-child(5) { --accent: var(--indigo-600); --accent-bg: var(--indigo-100); }
+.skills .skill:nth-child(6) { --accent: var(--blue-700); --accent-bg: var(--blue-100); }
+.apport-grid .skill:nth-child(1) { --accent: var(--blue-600); --accent-bg: var(--blue-100); }
+.apport-grid .skill:nth-child(2) { --accent: var(--green-600); --accent-bg: var(--green-100); }
+.apport-grid .skill:nth-child(3) { --accent: var(--violet-600); --accent-bg: var(--violet-100); }
+
+/* Section "Ce que j'apporte" */
+.apport .eyebrow { margin-bottom: 0.75rem; }
+.apport .section-title { margin-bottom: 0.75rem; }
+.section-lead { color: var(--muted); font-size: 1.1rem; max-width: 42rem; margin-bottom: 2rem; }
+.apport-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
+.apport-grid .skill { display: flex; flex-direction: column; }
+.check-list { list-style: none; margin: 0 0 1.25rem; padding: 0; flex: 1 0 auto; }
+.check-list li { position: relative; padding-left: 1.5rem; margin-bottom: 0.65rem; color: var(--gray-800); }
+.check-list li::before {
+  content: ""; position: absolute; left: 0; top: 0.55em; width: 0.7rem; height: 0.7rem; border-radius: 50%;
+  background: var(--accent, var(--blue-600)); opacity: 0.85;
+}
+.skill-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--accent, var(--blue-600)); font-weight: 600; font-size: 0.97rem; text-decoration: none; }
+.skill-link:hover { text-decoration: underline; color: var(--accent, var(--blue-700)); }
+.skill-more { margin: 1rem 0 0; }
+.extra-note { margin: 0.9rem 0 0; color: var(--muted); font-size: 0.97rem; }
+.extra-wide { grid-column: 1 / -1; }
+
+/* Page Formation & mentorat */
+.prose { max-width: 48rem; }
+.block-title { margin: 2.5rem 0 1.1rem; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
+.step { background: #fff; border: 2px solid var(--blue-200); border-radius: var(--radius-card); padding: 1.5rem; box-shadow: var(--shadow-sm); }
+.step h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.step p { margin: 0; }
+.skills + .extras { margin-top: 2rem; }
 
 .extras { display: grid; grid-template-columns: 1fr; gap: 1.1rem; margin-top: 1.1rem; }
 .extra-card {
@@ -535,8 +567,13 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
   .cta-band { padding-block: 4.5rem; }
 }
 
+@media (min-width: 48rem) {
+  .steps { grid-template-columns: repeat(3, 1fr); }
+}
+
 @media (min-width: 64rem) {
-  .cards-grid { grid-template-columns: repeat(3, 1fr); }
+  .apport-grid { grid-template-columns: repeat(3, 1fr); }
+  .cards-grid { grid-template-columns: repeat(4, 1fr); }
   .recos { grid-template-columns: repeat(3, 1fr); }
 }
 
