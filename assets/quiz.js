@@ -8,67 +8,76 @@
   // tierMax : palier maximal possible avec cette réponse (2 = très bon match, 1 = bon match à discuter)
   var questions = [
     {
-      text: "Quel type de poste proposez-vous ?",
+      text: "Quel profil commercial recherchez-vous ?",
       options: [
-        { label: "Responsable commercial, avec une équipe à manager", score: 2 },
-        { label: "Account Manager ou Key Account Manager, sur des grands comptes", score: 2 },
-        { label: "Commercial B2B senior, terrain ou sédentaire", score: 2 },
-        { label: "Formateur ou coach commercial", score: 1 },
-        { label: "Un autre type de poste", score: 0 }
+        { label: "Un chasseur, qui va chercher de nouveaux clients", score: 2 },
+        { label: "Un éleveur, qui développe les grands comptes dans la durée", score: 2 },
+        { label: "Un manager, qui fait grandir une équipe commerciale", score: 2 },
+        { label: "Un peu les trois à la fois", score: 2 },
+        { label: "Un profil plutôt support ou administratif", score: 0 }
       ]
     },
     {
-      text: "Y a-t-il une équipe à manager ?",
+      text: "Quel niveau d'expérience attendez-vous ?",
       options: [
-        { label: "Pas d'équipe, c'est un poste individuel", score: 2 },
-        { label: "Une petite équipe, de 2 à 5 personnes", score: 2 },
-        { label: "Une équipe d'une dizaine de commerciaux", score: 2 },
-        { label: "Une grande équipe, ou plusieurs équipes", score: 1 }
+        { label: "Un profil junior, que l'on formera", score: 0, tierMax: 1 },
+        { label: "Un profil confirmé, autonome sur son portefeuille", score: 2 },
+        { label: "Un senior, qui a déjà managé une équipe", score: 2 },
+        { label: "Peu importe, c'est surtout l'état d'esprit qui compte", score: 1 }
       ]
     },
     {
-      text: "Dans quel univers évolue votre entreprise ?",
+      text: "Quelle personnalité verriez-vous bien dans votre équipe ?",
       options: [
+        { label: "Discrète et très cadrée", score: 1 },
+        { label: "Engageante, qui donne envie d'avancer", score: 2 },
+        { label: "Une force de proposition, qui bouscule un peu les habitudes", score: 2 },
+        { label: "Calme sous pression, même quand le trimestre se corse", score: 2 }
+      ]
+    },
+    {
+      text: "Quelle place laissez-vous à l'initiative et aux idées nouvelles ?",
+      options: [
+        { label: "On suit surtout un cadre bien défini", score: 0 },
+        { label: "Les idées sont bienvenues, sans tout bouleverser", score: 2 },
+        { label: "On aime quand quelqu'un propose et fait avancer les choses", score: 2 },
+        { label: "On cherche quelqu'un qui crée, pas seulement qui exécute", score: 2 }
+      ]
+    },
+    {
+      text: "Et côté ambition, que recherchez-vous chez la personne recrutée ?",
+      options: [
+        { label: "Devenir expert de ses comptes et de ses clients", score: 2 },
+        { label: "Évoluer vers le management d'une équipe", score: 2 },
+        { label: "Piloter l'activité commerciale plus largement", score: 2 },
+        { label: "Pas de perspective particulière", score: 1 }
+      ]
+    },
+    {
+      text: "Quelle est votre culture de l'IA ?",
+      options: [
+        { label: "Elle nous intrigue, on commence à s'y intéresser", score: 2 },
+        { label: "On l'utilise déjà, en appui du travail commercial", score: 2 },
+        { label: "On cherche surtout un expert technique de l'automatisation", score: 0, tierMax: 1 },
+        { label: "Ce n'est pas vraiment un sujet pour nous", score: 1 }
+      ]
+    },
+    {
+      text: "Dans quel domaine évolue votre entreprise ?",
+      options: [
+        { label: "Services B2B", score: 2 },
         { label: "Information financière, juridique ou risque client", score: 2 },
-        { label: "Logiciels, SaaS ou solutions de gestion", score: 2 },
-        { label: "Services aux entreprises", score: 2 },
+        { label: "SaaS ou logiciels", score: 2 },
         { label: "Un autre secteur B2B", score: 1 },
-        { label: "Plutôt le B2C", score: 1 }
+        { label: "Plutôt le B2C", score: 0, tierMax: 1 }
       ]
     },
     {
-      text: "Où se trouve le poste ?",
+      text: "Comment décririez-vous l'ambiance dans votre équipe ?",
       options: [
-        { label: "À Lille, Wasquehal ou dans la métropole lilloise", score: 2 },
-        { label: "Ailleurs dans les Hauts-de-France", score: 2 },
-        { label: "Ailleurs en France", score: 1 },
-        { label: "À l'étranger", score: 0 }
-      ]
-    },
-    {
-      text: "Comment décririez-vous la culture de votre entreprise ?",
-      options: [
-        { label: "Relationnelle et collective, on avance ensemble", score: 2 },
+        { label: "Collective et relationnelle, on avance ensemble", score: 2 },
         { label: "Un équilibre entre la relation et les résultats", score: 1 },
-        { label: "Surtout tournée vers le chiffre", score: 0, tierMax: 1 }
-      ]
-    },
-    {
-      text: "Quelle place ont l'IA et les outils dans la vente chez vous ?",
-      options: [
-        { label: "Un appui utile, sans être le cœur du poste", score: 2 },
-        { label: "Une place importante, mais la relation client reste au centre", score: 2 },
-        { label: "C'est le cœur du poste", score: 1 },
-        { label: "On s'en passe volontiers", score: 1 }
-      ]
-    },
-    {
-      text: "Quel type de contrat proposez-vous ?",
-      options: [
-        { label: "Un CDI", score: 2 },
-        { label: "Un CDD", score: 1, tierMax: 1 },
-        { label: "Une mission en freelance", score: 0, tierMax: 1 },
-        { label: "Ce n'est pas encore défini", score: 1 }
+        { label: "Surtout une culture du chiffre", score: 0, tierMax: 1 }
       ]
     }
   ];
@@ -77,17 +86,17 @@
     {
       level: "Très bon match",
       title: "On dirait que ça colle",
-      text: "D'après vos réponses, ce que vous cherchez ressemble beaucoup à ce que je fais et à ce que je recherche. Je serais heureux d'en parler avec vous, tranquillement, pour voir si cela se confirme."
+      text: "Le profil que vous décrivez ressemble beaucoup à ma façon de travailler et à ce qui me motive. Je serais heureux d'en parler avec vous, tranquillement, pour voir si cela se confirme."
     },
     {
       level: "Bon match à discuter",
       title: "Il y a de bonnes bases, à vérifier ensemble",
-      text: "Vos réponses rejoignent une bonne partie de mon parcours, avec quelques points à éclaircir. Un échange permettrait de voir ce qui correspond vraiment, de votre côté comme du mien."
+      text: "Vos réponses rejoignent une bonne partie de mon profil, avec quelques points à éclaircir. Un échange permettrait de voir ce qui correspond vraiment, de votre côté comme du mien."
     },
     {
       level: "Peut-être pas le bon profil",
       title: "Peut-être pas cette fois",
-      text: "Vos réponses s'éloignent de ce que je recherche ou de ce que j'ai fait jusqu'ici. Je préfère vous le dire franchement. Si vous pensez que ce quiz passe à côté de quelque chose, je reste ouvert à un échange."
+      text: "Le profil que vous décrivez s'éloigne de ma personnalité ou de mon parcours. Je préfère vous le dire franchement. Si vous pensez que ce quiz passe à côté de quelque chose, je reste ouvert à un échange."
     }
   ];
 
@@ -109,6 +118,7 @@
   var resText = document.getElementById("quiz-result-text");
 
   var total = questions.length;
+  progressTrack.setAttribute("aria-valuemax", String(total));
   var current = 0;
   var answers = [];
   var locked = false;
