@@ -1,0 +1,98 @@
+/* =====================================================================
+   Page Jeu (chargée uniquement par jeu.html, après style.css)
+   ===================================================================== */
+
+.jeu-wrap { max-width: 60rem; } /* 960 px : trois fois la largeur logique du jeu, rendu net */
+
+.jeu {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--blue-200);
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 48px -16px rgba(37, 99, 235, 0.22), 0 8px 16px -8px rgba(15, 23, 42, 0.08);
+  padding: 0.6rem;
+  overflow: hidden;
+}
+.jeu::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 1;
+  background: linear-gradient(90deg, var(--blue-600), var(--indigo-600) 55%, var(--cyan-600));
+}
+.jeu [hidden] { display: none !important; }
+
+.jeu-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #0b1437;
+  border-radius: 0.8rem;
+  image-rendering: pixelated;
+  image-rendering: pixelated;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  cursor: pointer;
+}
+.jeu-canvas:focus { outline: none; }
+.jeu-canvas:focus-visible { outline: 3px solid var(--blue-500); outline-offset: 2px; }
+
+.jeu-toolbar {
+  display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: space-between;
+  margin-top: 0.6rem;
+}
+.jeu-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.5rem; padding: 0.5rem 1rem;
+  font: inherit; font-size: 0.95rem; font-weight: 600; line-height: 1.2;
+  color: var(--blue-700);
+  background: var(--blue-50);
+  border: 2px solid var(--blue-200);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.jeu-btn:hover:not(:disabled) { background: var(--blue-100); border-color: var(--blue-500); }
+.jeu-btn:disabled { opacity: 0.5; cursor: default; }
+.jeu-btn[aria-pressed="true"] { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+.jeu-btn:focus-visible, .jeu-replay:focus-visible { outline: 3px solid var(--blue-500); outline-offset: 3px; }
+
+/* Panneau de fin de partie */
+.jeu-end {
+  margin-top: 0.8rem;
+  padding: 1.1rem 1rem 1rem;
+  text-align: center;
+  background: linear-gradient(135deg, var(--blue-50), var(--cyan-50));
+  border: 1px solid var(--blue-200);
+  border-radius: 0.9rem;
+}
+.jeu-end-msg { margin: 0 auto 1rem; max-width: 34rem; font-size: 1.08rem; font-weight: 600; color: var(--gray-900); }
+.jeu-end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; margin: 0; }
+.jeu-replay { cursor: pointer; font-family: inherit; }
+.btn-secondary { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-200); box-shadow: none; }
+.btn-secondary:hover { background: var(--blue-100); color: var(--blue-700); border-color: var(--blue-500); box-shadow: none; transform: none; }
+.jeu-noscript { margin: 0.8rem 0.4rem 0.2rem; color: var(--muted); }
+
+/* Aide sous le jeu */
+.jeu-help {
+  margin-top: 1.5rem;
+  padding: 1.4rem 1.25rem;
+  background: #fff;
+  border: 2px solid var(--blue-200);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+}
+.jeu-help h2 { font-size: 1.4rem; margin-bottom: 0.9rem; }
+.jeu-help-list { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+.jeu-help-list li::marker { color: var(--blue-600); }
+.jeu-help-note { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+@media (max-width: 30rem) {
+  .jeu { padding: 0.4rem; border-radius: 1rem; }
+  .jeu-canvas { border-radius: 0.65rem; }
+  .jeu-end-actions .btn { width: 100%; }
+  .jeu-toolbar .jeu-btn { flex: 1 1 0; }
+}
+@media (min-width: 48rem) {
+  .jeu { padding: 0.9rem; }
+  .jeu-help { padding: 1.75rem 2rem; }
+}

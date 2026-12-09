@@ -185,6 +185,15 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
 .strip-sep { color: var(--blue-600); opacity: 0.7; }
 @keyframes strip-loop { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
+/* Barre de navigation compacte entre 64 et 74 rem (sept liens) */
+.site-nav a:not(.btn), .brand-name { white-space: nowrap; }
+@media (min-width: 64rem) and (max-width: 73.99rem) {
+  .site-nav ul { gap: 0.05rem; }
+  .site-nav a:not(.btn) { padding: 0.45rem 0.5rem; font-size: 0.9rem; }
+  .site-nav .nav-cv { margin-left: 0.3rem; }
+  .brand-name { font-size: 1rem; }
+}
+
 @media (max-width: 63.99rem) {
   .js .nav-toggle { display: inline-flex; }
   .js .site-nav {
@@ -617,6 +626,7 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
 .quiz-callout h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); margin-bottom: 0.5rem; }
 .quiz-callout p { margin: 0; color: var(--gray-800); }
 .quiz-callout .btn { flex: none; }
+.quiz-callout + .quiz-callout { margin-top: 1rem; }
 
 @media (max-width: 30rem) {
   .quiz-callout .btn { width: 100%; }
