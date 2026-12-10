@@ -673,3 +673,9 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
   .hobby-book { grid-template-columns: 11rem 1fr; }
   .book-cover img { width: 11rem; }
 }
+
+/* ---------- Lien LinkedIn ---------- */
+.icon-linkedin { flex: none; }
+.contact-linkedin { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; overflow-wrap: anywhere; }
+.btn-linkedin .icon-linkedin { color: inherit; }
+.site-footer .footer-linkedin a { display: inline-flex; align-items: center; gap: 0.35rem; }
