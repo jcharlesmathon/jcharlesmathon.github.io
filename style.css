@@ -127,17 +127,7 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
   gap: 1rem;
   min-height: var(--header-h);
 }
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--gray-900); }
-.brand-mark {
-  display: inline-grid; place-items: center;
-  width: 2rem; height: 2rem;
-  border-radius: 999px;
-  background: var(--blue-100);
-  color: var(--blue-600);
-  font-weight: 800;
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-}
+.brand { display: inline-flex; align-items: center; text-decoration: none; color: var(--gray-900); }
 .brand-name { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
 
 .nav-toggle {
