@@ -634,3 +634,42 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
 @media (min-width: 48rem) {
   .quiz-callout { flex-direction: row; align-items: center; justify-content: space-between; padding: 1.75rem 2rem; }
 }
+
+/* ---------- Page Passe-temps ---------- */
+.hobby-list { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-top: 1.75rem; }
+.hobby {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: 1fr; gap: 1rem;
+  background: #fff; border: 2px solid var(--blue-200); border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm); padding: 1.6rem 1.5rem 1.5rem;
+}
+.hobby::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--accent, var(--blue-600)); }
+.hobby-list .hobby:nth-child(1) { --accent: var(--green-600); --accent-bg: var(--green-100); }
+.hobby-list .hobby:nth-child(2) { --accent: var(--violet-600); --accent-bg: var(--violet-100); }
+.hobby-list .hobby:nth-child(3) { --accent: var(--blue-600); --accent-bg: var(--blue-100); }
+.hobby-list .hobby:nth-child(4) { --accent: var(--cyan-600); --accent-bg: var(--cyan-50); }
+.hobby-list .hobby:nth-child(5) { --accent: var(--indigo-600); --accent-bg: var(--indigo-100); }
+.hobby-icon { margin-bottom: 0; }
+.hobby-body h2 { font-size: 1.4rem; margin-bottom: 0.6rem; }
+.hobby-body p { margin: 0 0 0.8rem; color: var(--gray-800); }
+.hobby-body p:last-child { margin-bottom: 0; }
+.hobby-body .hobby-meta { color: var(--muted); font-size: 0.95rem; font-weight: 600; }
+.hobby-media { display: flex; }
+.book-cover { display: inline-block; line-height: 0; }
+.book-cover img {
+  width: 10rem; height: auto; border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  transition: transform 0.3s ease;
+}
+.book-cover:hover img { transform: translateY(-3px) rotate(-1deg); }
+.hobby-note {
+  margin: 2rem 0 0; max-width: 48rem; padding: 1rem 1.25rem;
+  border-left: 4px solid var(--blue-500, var(--blue-600)); border-radius: 0 10px 10px 0;
+  background: var(--blue-50); color: var(--gray-900);
+}
+
+@media (min-width: 40rem) {
+  .hobby { grid-template-columns: 4.5rem 1fr; gap: 1.5rem; padding: 1.8rem 1.9rem 1.7rem; }
+  .hobby-book { grid-template-columns: 11rem 1fr; }
+  .book-cover img { width: 11rem; }
+}
