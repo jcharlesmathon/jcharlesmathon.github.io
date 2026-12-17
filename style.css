@@ -755,3 +755,11 @@ html:has(.subnav) { scroll-padding-top: calc(var(--header-h) + var(--strip-h) + 
 }
 .redirect-box { max-width: 40rem; }
 .redirect-box p { font-size: 1.1rem; }
+
+/* ---------- Bloc tests de personnalité (page Compétences) ---------- */
+.tests-card .check-list { margin-bottom: 0.4rem; }
+.tests-card .check-list li:last-child { margin-bottom: 0; }
+.tests-card .tests-source { margin-top: 1rem; font-size: 0.9rem; }
+@media (min-width: 48rem) {
+  .tests-card .tests-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+}
