@@ -175,14 +175,7 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
 .strip-sep { color: var(--blue-600); opacity: 0.7; }
 @keyframes strip-loop { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-/* Barre de navigation compacte entre 64 et 76 rem (neuf éléments, libellé « Une pause ? ») */
 .site-nav a:not(.btn), .brand-name { white-space: nowrap; }
-@media (min-width: 64rem) and (max-width: 76rem) {
-  .site-nav ul { gap: 0.05rem; }
-  .site-nav a:not(.btn) { padding: 0.45rem 0.38rem; font-size: 0.88rem; }
-  .site-nav .nav-cv { margin-left: 0.3rem; }
-  .brand-name { font-size: 1rem; }
-}
 
 @media (max-width: 63.99rem) {
   .js .nav-toggle { display: inline-flex; }
@@ -722,3 +715,43 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
 .skill-category.cat-blue .skills .skill { --accent-bg: var(--blue-100); }
 .skill-category.cat-indigo .skills .skill { --accent-bg: var(--indigo-100); }
 .skill-category.cat-cyan .skills .skill { --accent-bg: var(--cyan-50); }
+
+/* ---------- Compétences + Formation & mentorat : sous-navigation et section formation ---------- */
+.subnav {
+  position: sticky; top: calc(var(--header-h) + var(--strip-h)); z-index: 90;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(191, 219, 254, 0.8);
+}
+.subnav-list {
+  list-style: none; margin: 0; padding: 0.6rem 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem;
+}
+.subnav-list li { flex: none; }
+.subnav-list a {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  padding: 0.4rem 0.95rem; border-radius: 999px;
+  border: 1px solid var(--blue-200); background: #fff;
+  color: var(--blue-700); font-size: 0.93rem; font-weight: 600; text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.subnav-list a:hover, .subnav-list a:focus-visible { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+html:has(.subnav) { scroll-padding-top: calc(var(--header-h) + var(--strip-h) + 10.5rem); }
+@media (min-width: 30rem) { html:has(.subnav) { scroll-padding-top: calc(var(--header-h) + var(--strip-h) + 7.5rem); } }
+@media (min-width: 56.25rem) { html:has(.subnav) { scroll-padding-top: calc(var(--header-h) + var(--strip-h) + 4.25rem); } }
+
+.cat-green { --cat: var(--green-600); }
+.cat-violet { --cat: var(--violet-600); }
+.skill-category.cat-green .skills .skill { --accent-bg: var(--green-100); }
+.formation-lead { font-size: 1.2rem; font-weight: 700; color: var(--gray-900); margin: 0 0 0.5rem; }
+.formation-intro { max-width: 48rem; margin: 0 0 0.5rem; }
+.formation-block .formation-subtitle { margin: 2rem 0 1rem; color: var(--green-600); }
+.formation-block .steps { margin-bottom: 0.5rem; }
+.formation-block .step { border-color: var(--green-100); }
+.formation-block .extras { margin-top: 1.5rem; }
+#outils .extras { margin-top: 0; }
+@media (min-width: 64rem) {
+  #management .skills { grid-template-columns: repeat(2, 1fr); }
+}
+.redirect-box { max-width: 40rem; }
+.redirect-box p { font-size: 1.1rem; }
