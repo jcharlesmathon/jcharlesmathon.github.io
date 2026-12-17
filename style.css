@@ -687,3 +687,38 @@ h1, h2, h3 { font-weight: 800; line-height: 1.1; margin: 0; color: var(--gray-90
 .contact-linkedin { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; overflow-wrap: anywhere; }
 .btn-linkedin .icon-linkedin { color: inherit; }
 .site-footer .footer-linkedin a { display: inline-flex; align-items: center; gap: 0.35rem; }
+
+/* ---------- Compétences par catégories ---------- */
+.skill-category { margin-bottom: 2.5rem; }
+.skill-category:last-of-type { margin-bottom: 0; }
+.category-title {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 1.35rem; margin-bottom: 1.1rem; color: var(--gray-900);
+}
+.category-title::before {
+  content: ""; flex: none; width: 0.55rem; height: 1.35rem; border-radius: 999px;
+  background: var(--cat, var(--blue-600));
+}
+.cat-blue { --cat: var(--blue-600); }
+.cat-indigo { --cat: var(--indigo-600); }
+.cat-cyan { --cat: var(--cyan-600); }
+.skill-category .skill { --accent: var(--cat, var(--blue-600)); }
+.skill-category.cat-blue .skill { --accent-bg: var(--blue-100); }
+.skill-category.cat-indigo .skill { --accent-bg: var(--indigo-100); }
+.skill-category.cat-cyan .skill { --accent-bg: var(--cyan-50); }
+.skill-formats { margin: 1rem 0 0; }
+.cat-cyan .skill-formats li { background: var(--cyan-50); color: var(--cyan-600); }
+
+@media (min-width: 64rem) {
+  .skill-category .skills { grid-template-columns: repeat(3, 1fr); }
+  .skill-category.cat-cyan .skills { grid-template-columns: 1fr; }
+  .skill-category.cat-cyan .skill-new {
+    display: grid; grid-template-columns: 3rem 1fr; column-gap: 1.25rem; align-items: start;
+  }
+  .skill-category.cat-cyan .skill-new .skill-icon { margin-bottom: 0; grid-row: 1 / span 3; }
+}
+/* Couleur unique par catégorie (prioritaire sur les couleurs par carte) */
+.skill-category .skills .skill { --accent: var(--cat, var(--blue-600)); }
+.skill-category.cat-blue .skills .skill { --accent-bg: var(--blue-100); }
+.skill-category.cat-indigo .skills .skill { --accent-bg: var(--indigo-100); }
+.skill-category.cat-cyan .skills .skill { --accent-bg: var(--cyan-50); }
